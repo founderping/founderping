@@ -231,7 +231,7 @@ FounderPing.goLive()
 
 Sticks as the user moves through your app, lapsing about an hour later.
 Changes nothing on the visitor's screen — pair it with `notifyIfLive` to be
-told.
+told. Requires Pro (safe no-op otherwise).
 
 ### notifyIfLive
 
@@ -239,7 +239,8 @@ told.
 FounderPing.notifyIfLive(event: String, note: String? = null, quietMs: Long? = null)
 ```
 
-**Only fires for a visitor who is live.** Called before `goLive()` has
+**Only fires for a visitor who is live.** Requires Pro (safe no-op otherwise).
+Called before `goLive()` has
 connected, it waits, keeping only the latest call for each name; if the visitor
 never becomes reachable it is dropped, since an alert you can't act on in
 person is worse than none.

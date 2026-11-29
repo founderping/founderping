@@ -247,7 +247,7 @@ Both default to on, so if the emails stop completely, check your Account toggle 
 
 ### 5.6 Direct Chat
 
-**Direct Chat** lets you talk to a Web Widget user in person, from the same conversation viewer you already read chats in. Expand a row in **Conversations**, open a user from **Users** or **Bookmarks**, or follow an Overview notification, and that modal carries a text composer (up to 2,000 characters), an online dot in its header, and a **Read** marker under your last message. There is no separate Direct Chat workspace—the conversation you opened is the one you reply to. Only Web Widget sessions get the composer; Direct Link and dev-helper conversations stay read-only, since no widget is running behind them.
+**Direct Chat** (Pro) lets you talk to a Web Widget user in person, from the same conversation viewer you already read chats in. Expand a row in **Conversations**, open a user from **Users** or **Bookmarks**, or follow an Overview notification, and that modal carries a text composer (up to 2,000 characters), an online dot in its header, and a **Read** marker under your last message. There is no separate Direct Chat workspace—the conversation you opened is the one you reply to. Only Web Widget sessions get the composer; Direct Link and dev-helper conversations stay read-only, since no widget is running behind them.
 
 The sidebar's **Live** page is the companion entry point: a plain list of the users online right now, where clicking a row opens the same viewer on that person's latest conversation. Offline users are reached from Conversations or Users in exactly the same way—your message waits in that session's history until they open the widget in that browser again.
 
@@ -263,9 +263,9 @@ Direct Chat writes are Dashboard-only in this release; the public CLI/REST API h
 
 Someone going live is only worth anything if you find out while they're still there, and staring at the **Live** page all day isn't a plan. Two things watch it for you, and they split along one line: whether your Dashboard is open.
 
-**Dashboard notifications** cover the case where it is. A card slides into the bottom-right corner of any page in the project the moment a visitor goes live, starts or picks back up a conversation with your Stand-in, hits a moment your own code named with `notifyIfLive` (§4), or writes back in a chat you've taken over; clicking it opens that conversation, so you can answer without losing the page you were on. Cards are deliberately of-the-moment—they live in that browser, expire on their own, and nothing that happened while the Dashboard was shut is waiting in them. That backlog is what **Conversations** is for. Switch them off per project under **Live → Notification settings → Dashboard notifications**.
+**Dashboard notifications** cover the case where it is. A card slides into the bottom-right corner of any page in the project the moment a visitor goes live, starts or picks back up a conversation with your Stand-in, hits a moment your own code named with `notifyIfLive` (§4), or writes back in a chat you've taken over; clicking it opens that conversation, so you can answer without losing the page you were on. Cards are deliberately of-the-moment—they live in that browser, expire on their own, and nothing that happened while the Dashboard was shut is waiting in them. That backlog is what **Conversations** is for. Stand-in message cards work on every plan; live arrivals, `notifyIfLive`, and Direct Chat replies require Pro. Switch them off per project under **Settings → Preferences → Dashboard notifications**.
 
-**Slack and Discord** cover the case where it isn't. The same **Live → Notification settings** section has a block for each, nested under the channel switch, and from then on the same notifications post a line in the channel you pick.
+**Slack and Discord** (Pro) cover the case where it isn't. The same **Live → Notification settings** section has a block for each, nested under the channel switch, and from then on the same notifications post a line in the channel you pick.
 
 - **Slack** is one button: **Add to Slack** hands you to Slack's own screen, you choose a channel, and you're back—nothing to create, nothing to copy.
 - **Discord** takes three clicks in Discord itself: *Channel Settings → Integrations → Create Webhook*, then **Copy Webhook URL** and paste it here.
@@ -289,7 +289,9 @@ The conversation also gets an **attention flag** when its feedback matches your 
 
 ### 5.10 Billing & credits
 
-*Placeholder — pricing and credit mechanics are still being finalized.* This section will cover how usage is metered, how credits are spent per conversation (less for thin “hi-and-gone” chats, more for rich ones), and what happens when a project runs low. We'll fill it in once the model is locked.
+- **Free trial** — 15 one-time credits (never expire) for AI Stand-in, voice transcription, topic design, summaries, and in-dashboard stand-in message alerts.
+- **Pay-as-you-go credits** — One-time packs (`$10` / `$25` / `$50` / custom `$100+`, `$0.10` per credit); never expire and power all AI features.
+- **Pro ($20/month)** — 200 monthly credits plus Live online visitors, Direct Chat takeover, and Slack & Discord alerts. If credits reach 0 on Pro, Live stays active while AI and summarization pause until topped up.
 
 ---
 

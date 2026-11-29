@@ -554,9 +554,15 @@ founderping request GET /projects/PROJECT_ID/verify
   "has_project_key": true,
   "doc_sufficient": true,
   "billing_ok": true,
-  "billing_reason": null
+  "billing_reason": null,
+  "ai_billing_ok": true,
+  "ai_billing_reason": null,
+  "live_billing_ok": true,
+  "live_billing_reason": null
 }
 ```
+
+`ai_billing_ok` reflects credit balance (AI features), while `live_billing_ok` reflects an active Pro subscription (Live / Direct Chat).
 
 That is a project ready to run on the web; it would need `android_apps_ok` or
 `ios_apps_ok` only once the product ships an app on that platform too.
