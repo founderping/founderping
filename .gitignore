@@ -11,6 +11,10 @@
 /.build/
 /.swiftpm/
 
+# React Native package local install/build output
+/react-native/node_modules/
+/react-native/package-lock.json
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db

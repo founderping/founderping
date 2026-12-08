@@ -38,6 +38,10 @@ project setup, widget install, topic design, and reading feedback back.
 - [`ios/`](ios/) — the iOS Swift package, `FounderPing`, which Swift Package Manager
   fetches straight from this repository; `Package.swift` sits at the root because
   that is the only place it looks. See [`ios/README.md`](ios/README.md).
+- [`react-native/`](react-native/) — the `@founderping/react-native` npm package
+  wrapping the native Android and iOS SDKs for Bare React Native and Expo Dev
+  Builds / EAS Build (via an Expo config plugin). See
+  [`react-native/README.md`](react-native/README.md).
 
 ## Releases
 

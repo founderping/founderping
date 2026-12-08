@@ -29,7 +29,8 @@ task below.
   configurable option:** [`doc/guide.md`](doc/guide.md) — read it; it's the source of truth.
 - **Putting the widget in their product:** [`doc/web.md`](doc/web.md) for a website or
   web app, [`doc/android.md`](doc/android.md) for an Android app, [`doc/ios.md`](doc/ios.md)
-  for an iOS app — the install, every method, and what to check when nothing appears.
+  for an iOS app, [`doc/react-native.md`](doc/react-native.md) for a React Native or
+  Expo app — the install, every method, and what to check when nothing appears.
 - **Every endpoint, field, and example payload:** [`doc/backend_api.md`](doc/backend_api.md).
 - Website: https://founderping.app
 
@@ -151,7 +152,9 @@ feedback flow, together:
    Use them to get both the design and the wiring right.
 3. **Wire it in their way.** If the flow needs the widget, integrate it following
    the guide for what this codebase is — [`doc/web.md`](doc/web.md),
-   [`doc/android.md`](doc/android.md) or [`doc/ios.md`](doc/ios.md) — and *this
+   [`doc/android.md`](doc/android.md), [`doc/ios.md`](doc/ios.md) or
+   [`doc/react-native.md`](doc/react-native.md) (requires a Development Build or EAS
+   Build on Expo; Expo Go cannot run native modules) — and *this
    project's own* conventions; don't impose a workflow. If the app lets users
    delete their account, call `deleteData()` from that flow; an app headed for
    the App Store or Google Play also needs the privacy answers in §4.5 of its

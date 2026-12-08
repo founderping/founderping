@@ -1,0 +1,90 @@
+{
+  "name": "@founderping/react-native",
+  "version": "0.4.4",
+  "description": "Official FounderPing feedback widget SDK for React Native and Expo (Development Build / EAS Build).",
+  "main": "lib/commonjs/index.js",
+  "module": "lib/module/index.js",
+  "types": "lib/typescript/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/typescript/index.d.ts",
+      "import": "./lib/module/index.js",
+      "require": "./lib/commonjs/index.js",
+      "default": "./lib/module/index.js"
+    },
+    "./app.plugin": "./app.plugin.js",
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "app.plugin.js",
+    "FounderPingReactNative.podspec",
+    "android/build.gradle",
+    "android/src/",
+    "ios/",
+    "lib/",
+    "plugin/build/",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "sync:ios": "node scripts/sync-ios-core.mjs",
+    "build:module": "tsc -p tsconfig.build.json --module esnext --outDir lib/module",
+    "build:commonjs": "tsc -p tsconfig.build.json --module commonjs --outDir lib/commonjs",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly --declaration --declarationMap --outDir lib/typescript",
+    "build:plugin": "tsc -p tsconfig.plugin.json",
+    "build": "npm run build:module && npm run build:commonjs && npm run build:types && npm run build:plugin",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.plugin.json --noEmit",
+    "test": "node --test test/package.test.mjs",
+    "prepack": "npm run sync:ios && npm run build"
+  },
+  "keywords": [
+    "founderping",
+    "react-native",
+    "expo",
+    "feedback",
+    "widget",
+    "in-app-feedback",
+    "voice-feedback",
+    "ios",
+    "android"
+  ],
+  "homepage": "https://founderping.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/founderping/founderping.git",
+    "directory": "react-native"
+  },
+  "bugs": {
+    "url": "https://github.com/founderping/founderping/issues"
+  },
+  "license": "MIT",
+  "author": "FounderPing",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@expo/config-plugins": ">=7.0.0",
+    "react": "*",
+    "react-native": ">=0.73.0"
+  },
+  "peerDependenciesMeta": {
+    "@expo/config-plugins": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@expo/config-plugins": "^10.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  },
+  "codegenConfig": {
+    "name": "RNFounderPingSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "app.founderping.reactnative"
+    },
+    "ios": {}
+  }
+}
