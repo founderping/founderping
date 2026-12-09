@@ -1,12 +1,15 @@
-import { NativeModules } from "react-native";
-import NativeFounderPing from "./NativeFounderPing";
+import * as ReactNative from "react-native";
 let warnedMissingNative = false;
 function getNativeModule() {
-    if (NativeFounderPing) {
-        return NativeFounderPing;
+    const os = ReactNative.Platform?.OS;
+    if (os && os !== "ios" && os !== "android") {
+        return null;
     }
-    const legacy = NativeModules
-        ?.FounderPingReactNative;
+    const turbo = ReactNative.TurboModuleRegistry?.get?.("FounderPingReactNative");
+    if (turbo) {
+        return turbo;
+    }
+    const legacy = ReactNative.NativeModules?.FounderPingReactNative;
     return legacy ?? null;
 }
 function requireNativeModule() {

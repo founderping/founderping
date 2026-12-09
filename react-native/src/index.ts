@@ -1,5 +1,5 @@
-import { NativeModules } from "react-native";
-import NativeFounderPing, { type Spec } from "./NativeFounderPing";
+import * as ReactNative from "react-native";
+import type { Spec } from "./NativeFounderPing";
 
 export interface NotifyIfLiveOptions {
   /** Short context note shown to whoever answers. */
@@ -11,11 +11,19 @@ export interface NotifyIfLiveOptions {
 let warnedMissingNative = false;
 
 function getNativeModule(): Spec | null {
-  if (NativeFounderPing) {
-    return NativeFounderPing;
+  const os = ReactNative.Platform?.OS;
+  if (os && os !== "ios" && os !== "android") {
+    return null;
   }
-  const legacy = (NativeModules as Record<string, unknown> | undefined)
-    ?.FounderPingReactNative as Spec | undefined;
+  const turbo = ReactNative.TurboModuleRegistry?.get?.<Spec>(
+    "FounderPingReactNative",
+  );
+  if (turbo) {
+    return turbo;
+  }
+  const legacy = (
+    ReactNative.NativeModules as Record<string, unknown> | undefined
+  )?.FounderPingReactNative as Spec | undefined;
   return legacy ?? null;
 }
 

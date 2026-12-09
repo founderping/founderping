@@ -53,6 +53,27 @@ test("JS API handles missing native module safely and warns once", () => {
   }
 });
 
+test("JS API imports and no-ops safely on react-native-web without TurboModuleRegistry", () => {
+  const warnings = [];
+  const origWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(" "));
+
+  try {
+    const sdk = loadSdkWithMockReactNative({
+      Platform: { OS: "web" },
+    });
+
+    assert.equal(sdk.isAvailable(), false);
+    sdk.mount("tp_web");
+    sdk.goLive();
+
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /Native module not found/);
+  } finally {
+    console.warn = origWarn;
+  }
+});
+
 test("JS API forwards all methods and normalizes optional parameters", () => {
   const calls = [];
   const nativeStub = {

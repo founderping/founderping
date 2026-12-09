@@ -1,6 +1,17 @@
 #import "FounderPingReactNative.h"
 #import <UIKit/UIKit.h>
 
+#ifdef RCT_NEW_ARCH_ENABLED
+#if __has_include(<RNFounderPingSpec/RNFounderPingSpec.h>)
+#import <RNFounderPingSpec/RNFounderPingSpec.h>
+#elif __has_include("RNFounderPingSpec.h")
+#import "RNFounderPingSpec.h"
+#endif
+
+@interface FounderPingReactNative () <NativeFounderPingSpec>
+@end
+#endif
+
 #if __has_include(<FounderPingReactNative/FounderPingReactNative-Swift.h>)
 #import <FounderPingReactNative/FounderPingReactNative-Swift.h>
 #elif __has_include("FounderPingReactNative-Swift.h")
@@ -10,14 +21,7 @@
 static void FounderPingEnsureStarted(void) {
   static dispatch_once_t onceToken;
   dispatch_once(&onceToken, ^{
-    dispatch_block_t startBlock = ^{
-      [FounderPingBridge start];
-    };
-    if ([NSThread isMainThread]) {
-      startBlock();
-    } else {
-      dispatch_async(dispatch_get_main_queue(), startBlock);
-    }
+    [FounderPingBridge start];
   });
 }
 

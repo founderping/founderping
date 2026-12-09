@@ -49,8 +49,6 @@ internal object FounderPingModuleImpl {
     }
 
     fun useHostedPageForTesting(url: String) {
-        UiThreadUtil.runOnUiThread {
-            FounderPing.useHostedPageForTesting(url)
-        }
+        FounderPing.useHostedPageForTesting(url)
     }
 }

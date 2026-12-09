@@ -36,7 +36,7 @@
     "build": "npm run build:module && npm run build:commonjs && npm run build:types && npm run build:plugin",
     "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.plugin.json --noEmit",
     "test": "node --test test/package.test.mjs",
-    "prepack": "npm run sync:ios && npm run build"
+    "prepublishOnly": "npm run sync:ios && npm run build"
   },
   "keywords": [
     "founderping",
@@ -49,7 +49,7 @@
     "ios",
     "android"
   ],
-  "homepage": "https://founderping.com",
+  "homepage": "https://founderping.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/founderping/founderping.git",
@@ -74,9 +74,9 @@
     }
   },
   "devDependencies": {
-    "@expo/config-plugins": "^10.0.0",
+    "@expo/config-plugins": "^58.0.14",
     "@types/node": "^22.10.0",
-    "typescript": "^5.7.2"
+    "typescript": "^5.8.3"
   },
   "codegenConfig": {
     "name": "RNFounderPingSpec",

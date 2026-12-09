@@ -14,6 +14,7 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/founderping/founderping.git", :tag => "v#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
+  s.private_header_files = "ios/FounderPingReactNative.h"
   s.resource_bundles = {
     "FounderPingPrivacy" => ["ios/Core/PrivacyInfo.xcprivacy"]
   }

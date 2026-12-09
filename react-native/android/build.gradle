@@ -1,4 +1,6 @@
-def FOUNDERPING_ANDROID_VERSION = "0.4.4"
+import groovy.json.JsonSlurper
+
+def FOUNDERPING_ANDROID_VERSION = "0.4.1"
 
 buildscript {
   def kotlin_version = rootProject.ext.has("kotlinVersion")
@@ -15,7 +17,45 @@ buildscript {
   }
 }
 
+def findReactNativePackageJson() {
+  def dir = rootProject.projectDir
+  for (int i = 0; i < 6 && dir != null; i++) {
+    def candidate = new File(dir, "node_modules/react-native/package.json")
+    if (candidate.exists()) {
+      return candidate
+    }
+    dir = dir.parentFile
+  }
+  return null
+}
+
+def isReactNativeNewArchMandatory() {
+  try {
+    def pkgFile = findReactNativePackageJson()
+    if (pkgFile == null) {
+      return false
+    }
+    def pkg = new JsonSlurper().parse(pkgFile)
+    def version = pkg?.version?.toString()
+    if (!version) {
+      return false
+    }
+    def matcher = (version =~ /^(\d+)\.(\d+)/)
+    if (!matcher.find()) {
+      return false
+    }
+    def major = matcher.group(1) as int
+    def minor = matcher.group(2) as int
+    return major > 0 || minor >= 82
+  } catch (Exception ignored) {
+    return false
+  }
+}
+
 def isNewArchitectureEnabled() {
+  if (isReactNativeNewArchMandatory()) {
+    return true
+  }
   return (findProperty("newArchEnabled")?.toString()?.toBoolean() == true) ||
     (rootProject.hasProperty("newArchEnabled") && rootProject.property("newArchEnabled").toString() == "true")
 }

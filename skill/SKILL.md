@@ -1,6 +1,6 @@
 ---
 name: founderping
-description: Drive FounderPing — a user-feedback / thought-capture system where the developer, or an AI stand-in in their place, talks with users inside their product — from the CLI. Use whenever a developer wants to set up user feedback in their product, design a new feedback flow (topics & touchpoints, in-product interviews or surveys), or review, monitor, and analyze the feedback that has come back. Concepts live in the bundled doc/guide.md, the integration code in doc/web.md, doc/android.md or doc/ios.md, and every endpoint in doc/backend_api.md.
+description: Drive FounderPing — a user-feedback / thought-capture system where the developer, or an AI stand-in in their place, talks with users inside their product — from the CLI. Use whenever a developer wants to set up user feedback in their product, design a new feedback flow (topics & touchpoints, in-product interviews or surveys), or review, monitor, and analyze the feedback that has come back. Concepts live in the bundled doc/guide.md, the integration code in doc/web.md, doc/android.md, doc/ios.md or doc/react-native.md, and every endpoint in doc/backend_api.md.
 ---
 
 # FounderPing
