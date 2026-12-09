@@ -48,6 +48,6 @@ class FounderPingModule(
 
     @ReactMethod
     fun useHostedPageForTesting(url: String) {
-        FounderPingModuleImpl.useHostedPageForTesting(url)
+        FounderPingModuleImpl.useHostedPageForTesting(reactApplicationContext, url)
     }
 }

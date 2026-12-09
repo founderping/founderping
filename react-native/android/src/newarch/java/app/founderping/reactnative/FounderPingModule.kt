@@ -39,6 +39,6 @@ class FounderPingModule(
     }
 
     override fun useHostedPageForTesting(url: String) {
-        FounderPingModuleImpl.useHostedPageForTesting(url)
+        FounderPingModuleImpl.useHostedPageForTesting(reactApplicationContext, url)
     }
 }

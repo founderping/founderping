@@ -1,10 +1,13 @@
 package app.founderping.reactnative
 
 import app.founderping.widget.FounderPing
+import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.UiThreadUtil
 
 internal object FounderPingModuleImpl {
     const val NAME = "FounderPingReactNative"
+    @Volatile
+    private var activeHostedPage: String? = null
 
     fun mount(touchpoint: String) {
         UiThreadUtil.runOnUiThread {
@@ -48,7 +51,14 @@ internal object FounderPingModuleImpl {
         }
     }
 
-    fun useHostedPageForTesting(url: String) {
+    fun useHostedPageForTesting(reactContext: ReactApplicationContext, url: String) {
+        val changed = activeHostedPage != url
+        activeHostedPage = url
         FounderPing.useHostedPageForTesting(url)
+        if (changed) {
+            UiThreadUtil.runOnUiThread {
+                reactContext.currentActivity?.recreate()
+            }
+        }
     }
 }
