@@ -68,6 +68,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
         "window.\(global).screen = \(javaScriptLiteral(screen))"
     }
 
+    /// Dispatches the app's background/foreground state to the hosted page.
+    /// Embedded `WKWebView` does not reliably fire `document.visibilitychange`
+    /// when the host app backgrounds and resumes.
+    static func hostVisibility(_ visible: Bool) -> String {
+        "window.dispatchEvent(new CustomEvent('founderping:hostvisibility', { detail: { visible: \(visible ? "true" : "false") } }))"
+    }
+
     func configJSON(screen: String) -> String {
         javaScriptLiteral(BridgeConfig(
             projectKey: config.projectKey,

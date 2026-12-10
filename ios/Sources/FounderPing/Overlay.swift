@@ -41,6 +41,7 @@ final class Overlay {
         onProcessGone: { [weak self] in self?.lose() }
     )
     private var page = Page.loading
+    private var inBackground = false
     /// When the page now loading was asked for. A slow load shows up nowhere else.
     private var loadStarted = Date.now
     private var queued = PendingCalls()
@@ -86,7 +87,19 @@ final class Overlay {
     /// In front again. Reload a page lost out of sight here, not when it died:
     /// reloading into that memory pressure loops.
     func resume() {
-        if page == .lost { load() }
+        inBackground = false
+        if page == .lost {
+            load()
+        } else if page == .ready {
+            run(NativeBridge.hostVisibility(true))
+        }
+    }
+
+    /// Scene moved to the background. Tell the hosted page so it can close its
+    /// Realtime socket cleanly before iOS suspends the WebView process.
+    func background() {
+        inBackground = true
+        if page == .ready { run(NativeBridge.hostVisibility(false)) }
     }
 
     /// Out of its window for good: the scene is gone, or the widget is starting
@@ -145,6 +158,7 @@ final class Overlay {
         webView.isHidden = false
         // The screen may have changed while the page was loading.
         run(NativeBridge.screenUpdate(screen))
+        if inBackground { run(NativeBridge.hostVisibility(false)) }
         for script in queued.drain() { run(script) }
     }
 

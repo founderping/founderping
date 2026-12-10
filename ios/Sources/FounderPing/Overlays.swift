@@ -41,6 +41,7 @@ final class Overlays: NSObject {
         super.init()
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(sceneActivated), name: UIScene.didActivateNotification, object: nil)
+        center.addObserver(self, selector: #selector(sceneDidEnterBackground), name: UIScene.didEnterBackgroundNotification, object: nil)
         center.addObserver(self, selector: #selector(sceneDisconnected), name: UIScene.didDisconnectNotification, object: nil)
         // A scene already in front will not announce itself again.
         checkScenes()
@@ -62,6 +63,10 @@ final class Overlays: NSObject {
     @objc private func sceneActivated(_ notification: Notification) {
         (notification.object as? UIWindowScene).flatMap { overlays[$0] }?.resume()
         checkScenes()
+    }
+
+    @objc private func sceneDidEnterBackground(_ notification: Notification) {
+        (notification.object as? UIWindowScene).flatMap { overlays[$0] }?.background()
     }
 
     @objc private func sceneDisconnected(_ notification: Notification) {

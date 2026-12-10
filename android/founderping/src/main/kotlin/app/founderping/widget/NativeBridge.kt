@@ -40,5 +40,12 @@ internal class NativeBridge(
     companion object {
         /** The name the page looks the bridge up under. */
         const val GLOBAL = "FounderPingNative"
+
+        /**
+         * Dispatches the activity's stopped/resumed state to the hosted page so
+         * backgrounding closes Realtime cleanly and foregrounding reconnects.
+         */
+        fun hostVisibility(visible: Boolean): String =
+            "window.dispatchEvent(new CustomEvent('founderping:hostvisibility', { detail: { visible: $visible } }))"
     }
 }

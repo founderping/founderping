@@ -25,6 +25,8 @@ internal class Overlay(private val activity: Activity, private val widget: Widge
     /** True once the loaded page has asked for its config, which only our page does. */
     private var pageReady = false
 
+    private var stopped = false
+
     private val queued = PendingCalls()
 
     init {
@@ -37,13 +39,25 @@ internal class Overlay(private val activity: Activity, private val widget: Widge
     }
 
     /**
-     * In front again: read the microphone answer, and reload if the renderer
-     * died out of sight. Not at the moment of death — reloading into the memory
-     * pressure that killed it loops.
+     * In front again: read the microphone answer, notify the page that the
+     * host is visible, and reload if the renderer died out of sight. Not at the
+     * moment of death — reloading into the memory pressure that killed it loops.
      */
     fun resumed() {
+        stopped = false
         chrome?.onHostResumed()
-        if (view == null) attach()
+        val page = view
+        if (page == null) {
+            attach()
+        } else if (pageReady) {
+            page.evaluateJavascript(NativeBridge.hostVisibility(true), null)
+        }
+    }
+
+    /** Activity left the screen; let the hosted page drop its Realtime socket cleanly. */
+    fun stopped() {
+        stopped = true
+        if (pageReady) view?.evaluateJavascript(NativeBridge.hostVisibility(false), null)
     }
 
     fun crashRenderer() {
@@ -123,6 +137,7 @@ internal class Overlay(private val activity: Activity, private val widget: Widge
         // A foreign page never asks for a config, and revealing it would paint
         // an opaque sheet over the app.
         page.visibility = View.VISIBLE
+        if (stopped) page.evaluateJavascript(NativeBridge.hostVisibility(false), null)
         queued.drainTo { page.evaluateJavascript(it, null) }
     }
 

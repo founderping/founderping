@@ -140,3 +140,21 @@ func startFailureArrives() async {
 
     #expect(page.startFailures == 1)
 }
+
+@MainActor
+@Test("host visibility updates reach the page as custom events")
+func hostVisibilityLands() async {
+    let page = BridgedPage(screen: "TasksViewController")
+    await page.load(from: "https://founderping.app/native")
+
+    _ = await page.evaluate("""
+        window.__seenVis = [];
+        window.addEventListener('founderping:hostvisibility', function (e) {
+            window.__seenVis.push(String(e.detail.visible));
+        });
+        """)
+    _ = await page.evaluate(NativeBridge.hostVisibility(false))
+    _ = await page.evaluate(NativeBridge.hostVisibility(true))
+
+    #expect(await page.evaluate("window.__seenVis.join(',')") == "false,true")
+}
