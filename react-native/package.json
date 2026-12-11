@@ -1,6 +1,6 @@
 {
   "name": "@founderping/react-native",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Official FounderPing feedback widget SDK for React Native and Expo (Development Build / EAS Build).",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
