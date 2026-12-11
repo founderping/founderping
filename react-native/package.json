@@ -65,11 +65,15 @@
   },
   "peerDependencies": {
     "@expo/config-plugins": ">=7.0.0",
+    "expo": ">=52.0.0",
     "react": "*",
-    "react-native": ">=0.73.0"
+    "react-native": ">=0.74.0"
   },
   "peerDependenciesMeta": {
     "@expo/config-plugins": {
+      "optional": true
+    },
+    "expo": {
       "optional": true
     }
   },

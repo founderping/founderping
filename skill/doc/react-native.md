@@ -5,8 +5,9 @@
 ### 1.1 Install the package
 
 `@founderping/react-native` wraps the native iOS (Swift) and Android (Kotlin)
-widget SDKs for React Native (`>= 0.73`, New Architecture and Legacy) and Expo
-(SDK `52+`).
+widget SDKs for React Native (`>= 0.74`, New Architecture and Legacy) and Expo
+(SDK `52+`). It supports iOS `15.0+` (renders on iOS `17+`; safe no-op below)
+and Android `minSdk 24+` (renders on Android 8.0 / API `26+`; safe no-op below).
 
 ```sh
 npm install @founderping/react-native
@@ -405,7 +406,9 @@ that dice roll happens here.
   (recently typed, recorded, scrolled history), a new auto-mount won't pull them
   out of it. Once idle past `FOCUS_GUARD_MS`, mounts can take over again.
 - **Quiet Guard** — if the user explicitly *closes* the widget, nothing
-  auto-opens for `QUIET_GUARD_MS`.
+  auto-opens for `QUIET_GUARD_MS`. Opening a **Reactive** touchpoint
+  explicitly (e.g. tapping a "Report a bug" or "Talk to us" button) lifts the
+  Quiet Guard so the user can reach you again.
 
 While a Guard holds, the widget only restores whatever the user already had.
 

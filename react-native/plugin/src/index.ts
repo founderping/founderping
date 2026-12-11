@@ -1,12 +1,21 @@
-import {
+import type * as ConfigPluginsTypes from "@expo/config-plugins";
+
+type ConfigPluginsModule = typeof import("@expo/config-plugins");
+
+function loadConfigPlugins(): ConfigPluginsModule {
+  try {
+    return require("expo/config-plugins") as ConfigPluginsModule;
+  } catch {
+    return require("@expo/config-plugins") as ConfigPluginsModule;
+  }
+}
+
+const {
   AndroidConfig,
-  type ConfigPlugin,
   createRunOncePlugin,
-  type ExportedConfigWithProps,
-  type InfoPlist,
   withAndroidManifest,
   withInfoPlist,
-} from "@expo/config-plugins";
+} = loadConfigPlugins();
 
 const pkg = require("../../package.json") as { name: string; version: string };
 
@@ -48,11 +57,11 @@ function validateProps(
 }
 
 export function applyInfoPlist(
-  infoPlist: InfoPlist,
+  infoPlist: ConfigPluginsTypes.InfoPlist,
   rawProps: FounderPingPluginProps,
-): InfoPlist {
+): ConfigPluginsTypes.InfoPlist {
   const props = validateProps(rawProps);
-  const next: InfoPlist = {
+  const next: ConfigPluginsTypes.InfoPlist = {
     ...infoPlist,
     [PROJECT_KEY_IOS]: props.projectKey,
   };
@@ -70,9 +79,11 @@ export function applyInfoPlist(
 }
 
 export function applyAndroidManifest(
-  androidManifest: ExportedConfigWithProps<AndroidConfig.Manifest.AndroidManifest>["modResults"],
+  androidManifest: ConfigPluginsTypes.ExportedConfigWithProps<
+    ConfigPluginsTypes.AndroidConfig.Manifest.AndroidManifest
+  >["modResults"],
   rawProps: FounderPingPluginProps,
-): AndroidConfig.Manifest.AndroidManifest {
+): ConfigPluginsTypes.AndroidConfig.Manifest.AndroidManifest {
   const props = validateProps(rawProps);
   const mainApplication =
     AndroidConfig.Manifest.getMainApplicationOrThrow(androidManifest);
@@ -93,10 +104,9 @@ export function applyAndroidManifest(
   return androidManifest;
 }
 
-export const withFounderPing: ConfigPlugin<FounderPingPluginProps> = (
-  config,
-  rawProps,
-) => {
+export const withFounderPing: ConfigPluginsTypes.ConfigPlugin<
+  FounderPingPluginProps
+> = (config, rawProps) => {
   const props = validateProps(rawProps);
 
   let next = withInfoPlist(config, (mod) => {

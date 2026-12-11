@@ -3,7 +3,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.withFounderPing = void 0;
 exports.applyInfoPlist = applyInfoPlist;
 exports.applyAndroidManifest = applyAndroidManifest;
-const config_plugins_1 = require("@expo/config-plugins");
+function loadConfigPlugins() {
+    try {
+        return require("expo/config-plugins");
+    }
+    catch {
+        return require("@expo/config-plugins");
+    }
+}
+const { AndroidConfig, createRunOncePlugin, withAndroidManifest, withInfoPlist, } = loadConfigPlugins();
 const pkg = require("../../package.json");
 const PROJECT_KEY_IOS = "FounderPingProjectKey";
 const MICROPHONE_USAGE_IOS = "NSMicrophoneUsageDescription";
@@ -37,24 +45,24 @@ function applyInfoPlist(infoPlist, rawProps) {
 }
 function applyAndroidManifest(androidManifest, rawProps) {
     const props = validateProps(rawProps);
-    const mainApplication = config_plugins_1.AndroidConfig.Manifest.getMainApplicationOrThrow(androidManifest);
-    config_plugins_1.AndroidConfig.Manifest.addMetaDataItemToMainApplication(mainApplication, PROJECT_KEY_ANDROID, props.projectKey);
+    const mainApplication = AndroidConfig.Manifest.getMainApplicationOrThrow(androidManifest);
+    AndroidConfig.Manifest.addMetaDataItemToMainApplication(mainApplication, PROJECT_KEY_ANDROID, props.projectKey);
     if (props.microphonePermission !== false) {
-        config_plugins_1.AndroidConfig.Permissions.ensurePermission(androidManifest, RECORD_AUDIO_ANDROID);
+        AndroidConfig.Permissions.ensurePermission(androidManifest, RECORD_AUDIO_ANDROID);
     }
     return androidManifest;
 }
 const withFounderPing = (config, rawProps) => {
     const props = validateProps(rawProps);
-    let next = (0, config_plugins_1.withInfoPlist)(config, (mod) => {
+    let next = withInfoPlist(config, (mod) => {
         mod.modResults = applyInfoPlist(mod.modResults, props);
         return mod;
     });
-    next = (0, config_plugins_1.withAndroidManifest)(next, (mod) => {
+    next = withAndroidManifest(next, (mod) => {
         mod.modResults = applyAndroidManifest(mod.modResults, props);
         return mod;
     });
     return next;
 };
 exports.withFounderPing = withFounderPing;
-exports.default = (0, config_plugins_1.createRunOncePlugin)(exports.withFounderPing, pkg.name, pkg.version);
+exports.default = createRunOncePlugin(exports.withFounderPing, pkg.name, pkg.version);

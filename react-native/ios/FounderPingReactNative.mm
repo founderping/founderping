@@ -48,6 +48,7 @@ static void FounderPingEnsureStarted(void) {
 
 RCT_EXPORT_MODULE()
 
+// Safe because `FounderPing.start()` dispatches all UIKit work asynchronously onto the main queue.
 + (BOOL)requiresMainQueueSetup {
   return NO;
 }

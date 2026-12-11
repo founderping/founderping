@@ -29,7 +29,13 @@ public final class FounderPingBridge: NSObject {
         hasQuietMs: Bool,
         quietMs: Double
     ) {
-        let quietValue: Int? = hasQuietMs ? Int(quietMs) : nil
+        let quietValue: Int?
+        if hasQuietMs && quietMs.isFinite && quietMs >= 0 {
+            let truncated = quietMs.rounded(.towardZero)
+            quietValue = truncated >= Double(Int.max) ? Int.max : Int(truncated)
+        } else {
+            quietValue = nil
+        }
         FounderPing.notifyIfLive(event, note: note, quietMs: quietValue)
     }
 

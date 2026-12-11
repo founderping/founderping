@@ -1,6 +1,13 @@
 import groovy.json.JsonSlurper
 
-def FOUNDERPING_ANDROID_VERSION = "0.4.1"
+def defaultAndroidVersion() {
+  def pkg = new JsonSlurper().parse(file("../package.json"))
+  return pkg.version.toString()
+}
+
+def FOUNDERPING_ANDROID_VERSION = rootProject.ext.has("founderPingAndroidVersion")
+  ? rootProject.ext.get("founderPingAndroidVersion").toString()
+  : (findProperty("founderPingAndroidVersion")?.toString() ?: defaultAndroidVersion())
 
 buildscript {
   def kotlin_version = rootProject.ext.has("kotlinVersion")

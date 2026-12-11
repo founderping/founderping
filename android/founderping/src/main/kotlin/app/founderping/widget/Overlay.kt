@@ -27,6 +27,9 @@ internal class Overlay(private val activity: Activity, private val widget: Widge
 
     private var stopped = false
 
+    val hostedPage: String get() = widget.hostedPage
+    val isStopped: Boolean get() = stopped
+
     private val queued = PendingCalls()
 
     init {

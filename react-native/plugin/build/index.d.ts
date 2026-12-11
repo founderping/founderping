@@ -1,4 +1,4 @@
-import { AndroidConfig, type ConfigPlugin, type ExportedConfigWithProps, type InfoPlist } from "@expo/config-plugins";
+import type * as ConfigPluginsTypes from "@expo/config-plugins";
 export interface FounderPingPluginProps {
     /**
      * FounderPing project key (`pk_...`). Required at prebuild time.
@@ -12,9 +12,9 @@ export interface FounderPingPluginProps {
      */
     microphonePermission?: string | false;
 }
-export declare function applyInfoPlist(infoPlist: InfoPlist, rawProps: FounderPingPluginProps): InfoPlist;
-export declare function applyAndroidManifest(androidManifest: ExportedConfigWithProps<AndroidConfig.Manifest.AndroidManifest>["modResults"], rawProps: FounderPingPluginProps): AndroidConfig.Manifest.AndroidManifest;
-export declare const withFounderPing: ConfigPlugin<FounderPingPluginProps>;
-declare const _default: ConfigPlugin<FounderPingPluginProps>;
+export declare function applyInfoPlist(infoPlist: ConfigPluginsTypes.InfoPlist, rawProps: FounderPingPluginProps): ConfigPluginsTypes.InfoPlist;
+export declare function applyAndroidManifest(androidManifest: ConfigPluginsTypes.ExportedConfigWithProps<ConfigPluginsTypes.AndroidConfig.Manifest.AndroidManifest>["modResults"], rawProps: FounderPingPluginProps): ConfigPluginsTypes.AndroidConfig.Manifest.AndroidManifest;
+export declare const withFounderPing: ConfigPluginsTypes.ConfigPlugin<FounderPingPluginProps>;
+declare const _default: ConfigPluginsTypes.ConfigPlugin<FounderPingPluginProps>;
 export default _default;
 //# sourceMappingURL=index.d.ts.map

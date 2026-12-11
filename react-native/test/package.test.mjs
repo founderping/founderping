@@ -53,7 +53,7 @@ test("JS API handles missing native module safely and warns once", () => {
   }
 });
 
-test("JS API imports and no-ops safely on react-native-web without TurboModuleRegistry", () => {
+test("JS API imports and no-ops safely on react-native-web without warning", () => {
   const warnings = [];
   const origWarn = console.warn;
   console.warn = (...args) => warnings.push(args.join(" "));
@@ -67,8 +67,7 @@ test("JS API imports and no-ops safely on react-native-web without TurboModuleRe
     sdk.mount("tp_web");
     sdk.goLive();
 
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /Native module not found/);
+    assert.equal(warnings.length, 0);
   } finally {
     console.warn = origWarn;
   }
@@ -102,6 +101,7 @@ test("JS API forwards all methods and normalizes optional parameters", () => {
   sdk.notifyIfLive("task_done", { note: "Quick note", quietMs: 12000.8 });
   sdk.notifyIfLive("task_done", { quietMs: 0 });
   sdk.notifyIfLive("task_done", { note: null, quietMs: -5 });
+  sdk.notifyIfLive("task_done", { quietMs: Number.MAX_VALUE });
   sdk.hide();
   sdk.deleteData();
   sdk.useHostedPageForTesting("https://staging.founderping.app/native");
@@ -116,6 +116,7 @@ test("JS API forwards all methods and normalizes optional parameters", () => {
     ["notifyIfLive", "task_done", "Quick note", true, 12000],
     ["notifyIfLive", "task_done", null, true, 0],
     ["notifyIfLive", "task_done", null, false, 0],
+    ["notifyIfLive", "task_done", null, true, 2147483647],
     ["hide"],
     ["deleteData"],
     ["useHostedPageForTesting", "https://staging.founderping.app/native"],
@@ -198,4 +199,14 @@ test("ios/Core contains synced Swift sources and PrivacyInfo.xcprivacy", () => {
     /^\/\/ Auto-generated from devkit\/ios\/Sources\/FounderPing\/FounderPing\.swift\. Do not edit\./,
   );
   assert.equal(fs.existsSync(path.join(coreDir, "PrivacyInfo.xcprivacy")), true);
+});
+
+test("android/build.gradle reads version from package.json and peerDependencies target RN >=0.74", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8"));
+  assert.equal(pkg.peerDependencies["react-native"], ">=0.74.0");
+
+  const gradle = fs.readFileSync(path.join(pkgRoot, "android", "build.gradle"), "utf8");
+  assert.doesNotMatch(gradle, /FOUNDERPING_ANDROID_VERSION\s*=\s*"0\.4\.1"/);
+  assert.match(gradle, /package\.json/);
+  assert.match(gradle, /founderPingAndroidVersion/);
 });

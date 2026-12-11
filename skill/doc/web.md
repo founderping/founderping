@@ -306,7 +306,9 @@ that dice roll happens here.
   (recently typed, recorded, scrolled history), a new auto-mount won't pull them
   out of it. Once idle past `FOCUS_GUARD_MS`, mounts can take over again.
 - **Quiet Guard** — if the user explicitly *closes* the widget, nothing
-  auto-opens for `QUIET_GUARD_MS`.
+  auto-opens for `QUIET_GUARD_MS`. Opening a **Reactive** touchpoint
+  explicitly (e.g. tapping a "Report a bug" or "Talk to us" button) lifts the
+  Quiet Guard so the user can reach you again.
 
 While a Guard holds, the widget only restores whatever the user already had.
 

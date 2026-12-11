@@ -8,6 +8,7 @@ export interface NotifyIfLiveOptions {
   quietMs?: number | null;
 }
 
+const MAX_QUIET_MS = 2_147_483_647;
 let warnedMissingNative = false;
 
 function getNativeModule(): Spec | null {
@@ -29,7 +30,7 @@ function getNativeModule(): Spec | null {
 
 function requireNativeModule(): Spec | null {
   const mod = getNativeModule();
-  if (!mod && !warnedMissingNative) {
+  if (!mod && !warnedMissingNative && ReactNative.Platform?.OS !== "web") {
     warnedMissingNative = true;
     console.warn(
       "[FounderPing] Native module not found. Ensure you rebuilt your iOS/Android Development Build (Expo Go does not include custom native modules).",
@@ -86,7 +87,9 @@ export function notifyIfLive(
     typeof rawQuietMs === "number" &&
     Number.isFinite(rawQuietMs) &&
     rawQuietMs >= 0;
-  const quietMs = hasQuietMs ? Math.trunc(rawQuietMs) : 0;
+  const quietMs = hasQuietMs
+    ? Math.min(Math.trunc(rawQuietMs), MAX_QUIET_MS)
+    : 0;
   requireNativeModule()?.notifyIfLive(event, note, hasQuietMs, quietMs);
 }
 

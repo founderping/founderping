@@ -24,6 +24,7 @@ internal class Overlays(
     private val overlays = HashMap<Activity, Overlay>()
     private var front: Activity? = null
     private val waiting = PendingCalls()
+    @Volatile private var running = true
 
     init {
         application.registerActivityLifecycleCallbacks(this)
@@ -47,11 +48,28 @@ internal class Overlays(
     }
 
     /**
-     * Overlays made from now on. Set at once, not posted: a screen's `onCreate`
-     * builds its overlay before a posted change would run.
+     * Overlays made from now on, and any already-open overlay showing a
+     * different page. Set synchronously first so an activity whose
+     * `onActivityStarted` runs right after `onCreate` builds with the new page.
      */
     fun useHostedPage(page: String) {
         widget = widget.withHostedPage(page)
+        main.post {
+            guarded {
+                if (!running) return@guarded
+                val targetWidget = widget
+                for ((activity, existing) in overlays.entries.toList()) {
+                    if (existing.hostedPage == targetWidget.hostedPage) continue
+                    val wasStopped = existing.isStopped
+                    overlays.remove(activity)?.destroy()
+                    if (activity.isFinishing || activity.isDestroyed) continue
+                    val replacement = Overlay(activity, targetWidget)
+                    if (wasStopped) replacement.stopped()
+                    overlays[activity] = replacement
+                    if (activity === front) waiting.drainTo(replacement::send)
+                }
+            }
+        }
     }
 
     /**
@@ -59,6 +77,7 @@ internal class Overlays(
      * mid-touch, and pulling it out then crashes the framework.
      */
     fun stop() {
+        running = false
         application.unregisterActivityLifecycleCallbacks(this)
         main.post {
             for (overlay in overlays.values) guarded { overlay.destroy() }

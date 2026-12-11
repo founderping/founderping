@@ -94,9 +94,8 @@ object FounderPing {
     }
 
     /**
-     * Load [url] instead of production. A screen loads its page once, as it
-     * starts, so call this before that — and restart screens to switch a
-     * running app.
+     * Load [url] instead of production. Updates future screens immediately and
+     * reloads any already-open overlay on a different page in place.
      */
     @JvmStatic
     fun useHostedPageForTesting(url: String) {

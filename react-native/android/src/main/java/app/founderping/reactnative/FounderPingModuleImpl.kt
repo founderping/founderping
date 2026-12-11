@@ -6,8 +6,6 @@ import com.facebook.react.bridge.UiThreadUtil
 
 internal object FounderPingModuleImpl {
     const val NAME = "FounderPingReactNative"
-    @Volatile
-    private var activeHostedPage: String? = null
 
     fun mount(touchpoint: String) {
         UiThreadUtil.runOnUiThread {
@@ -51,14 +49,12 @@ internal object FounderPingModuleImpl {
         }
     }
 
-    fun useHostedPageForTesting(reactContext: ReactApplicationContext, url: String) {
-        val changed = activeHostedPage != url
-        activeHostedPage = url
-        FounderPing.useHostedPageForTesting(url)
-        if (changed) {
-            UiThreadUtil.runOnUiThread {
-                reactContext.currentActivity?.recreate()
-            }
+    fun useHostedPageForTesting(
+        @Suppress("UNUSED_PARAMETER") reactContext: ReactApplicationContext,
+        url: String,
+    ) {
+        UiThreadUtil.runOnUiThread {
+            FounderPing.useHostedPageForTesting(url)
         }
     }
 }

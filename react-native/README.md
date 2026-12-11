@@ -4,9 +4,9 @@ Official React Native and Expo (Development Build / EAS Build) wrapper around th
 
 ## Compatibility
 
-- React Native `>= 0.73` (supports both New Architecture / TurboModules and Legacy NativeModules)
-- iOS deployment target `15.1+` (widget UI renders on iOS 17+; safe no-op on iOS 15–16)
-- Android `minSdk 24+`
+- React Native `>= 0.74` (supports both New Architecture / TurboModules and Legacy NativeModules)
+- iOS deployment target `15.0+` (widget UI renders on iOS 17+; safe no-op on iOS 15–16)
+- Android `minSdk 24+` (widget UI renders on Android 8.0 / API 26+; safe no-op on API 24–25)
 - Expo SDK `52+` via the bundled config plugin (`expo prebuild` / `eas build` — Expo Go is not supported because it cannot bundle custom native code)
 
 ## Installation
@@ -59,7 +59,7 @@ cd ios && pod install
    - **iOS (`Info.plist`)**: add `FounderPingProjectKey` (`String` = `pk_...`) and optionally `NSMicrophoneUsageDescription` for voice feedback.
    - **Android (`AndroidManifest.xml`)**: add `<meta-data android:name="app.founderping.PROJECT_KEY" android:value="pk_..." />` inside `<application>`, and `<uses-permission android:name="android.permission.RECORD_AUDIO" />` if voice feedback is desired.
 
-`FounderPing.start()` runs automatically on iOS app launch via CocoaPods module initialization, and Android initializes automatically via AndroidX Startup, so neither requires changes to `AppDelegate` or `MainApplication`.
+`FounderPing.start()` runs automatically on iOS app launch via CocoaPods module initialization, and Android initializes automatically via a bundled `ContentProvider`, so neither requires changes to `AppDelegate` or `MainApplication`.
 
 ## Usage
 
@@ -81,7 +81,14 @@ FounderPing.notifyIfLive("checkout_abandoned", {
 // Ask directly at a named touchpoint
 FounderPing.mount("onboarding_v2");
 
-// Hide active overlay or clear device data on sign-out
+// Hide the active overlay without starting a quiet period
 FounderPing.hide();
+
+// On sign-out, drop back to an anonymous session
+FounderPing.setUser(null);
+
+// In your account-deletion flow only (erases server + device data)
 FounderPing.deleteData();
 ```
+
+For dev/staging testing, `FounderPing.useHostedPageForTesting(url)` points the SDK at a non-production hosted page and reloads active overlays in place on both iOS and Android (leave uncalled in production).
