@@ -92,3 +92,15 @@ FounderPing.deleteData();
 ```
 
 For dev/staging testing, `FounderPing.useHostedPageForTesting(url)` points the SDK at a non-production hosted page and reloads active overlays in place on both iOS and Android (leave uncalled in production).
+
+## Publishing
+
+`@founderping/react-native` is released automatically in lockstep with iOS and Android whenever a `vX.Y.Z` tag is pushed to the `founderping` repository (`.github/workflows/release.yml`): CI verifies `package.json` matches `X.Y.Z`, waits until `app.founderping:widget:X.Y.Z` is live on Maven Central, and then runs `npm publish --provenance --access public`.
+
+To run a manual release check or publish fallback locally:
+
+```sh
+npm run sync:ios && npm run build && npm test
+npm pack --dry-run
+npm publish --access public
+```

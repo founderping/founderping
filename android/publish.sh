@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Builds the library and publishes it to Maven Central as app.founderping:widget,
 # at the version of the release tag HEAD is on: vX.Y.Z publishes X.Y.Z. The
-# same tag is the iOS and CLI release, so the three never drift apart:
+# same tag is the iOS, CLI, and React Native release, so they never drift apart:
 #
 #   git tag vX.Y.Z && git push origin vX.Y.Z
-#   ./publish.sh
+#   ./publish.sh          # interactive (reads publish.env + signing-key.asc)
+#   ./publish.sh --yes    # non-interactive CI mode (reads env / GitHub Secrets)
 #
-# Reads two gitignored files next to it, both explained in publish.env.example:
-# publish.env (Central Portal token, signing passphrase) and signing-key.asc.
-# The Portal validates the upload first, and the release then waits for a yes
-# here: a version on Maven Central can never be changed or taken down.
+# Local runs read two gitignored files next to this script (publish.env and
+# signing-key.asc). CI runs can supply MAVEN_CENTRAL_USERNAME,
+# MAVEN_CENTRAL_PASSWORD, SIGNING_KEY, and SIGNING_KEY_PASSWORD via environment
+# variables instead.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -18,6 +19,21 @@ BUNDLE=founderping/build/central/bundle.zip
 POLL_SECONDS=5
 
 fail() { echo "$*" >&2; exit 1; }
+
+auto_publish=0
+if [[ ${AUTO_PUBLISH:-0} == 1 ]]; then
+  auto_publish=1
+fi
+for arg in "$@"; do
+  case "$arg" in
+    --yes|-y) auto_publish=1 ;;
+    -h|--help)
+      echo "Usage: ./publish.sh [--yes]"
+      exit 0
+      ;;
+    *) fail "Unknown option: $arg" ;;
+  esac
+done
 
 # A tree with changes would publish code no tag holds, and a tag missing from
 # GitHub is no iOS or CLI release.
@@ -28,24 +44,50 @@ git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null ||
   fail "$tag is not on origin: push it first (git push origin $tag)"
 version=${tag#v}
 
+# Idempotency guard: if this exact version is already live on Maven Central,
+# re-running CI (or retrying the npm job later) succeeds instead of failing Portal upload.
+maven_pom_url="https://repo1.maven.org/maven2/app/founderping/widget/$version/widget-$version.pom"
+if curl -sfI "$maven_pom_url" >/dev/null 2>&1; then
+  echo "app.founderping:widget:$version is already live on Maven Central ($maven_pom_url); skipping upload."
+  exit 0
+fi
+
 command -v gpg >/dev/null || fail "gpg not found: install GnuPG, which signs the release"
-[[ -f publish.env ]] || fail "publish.env not found: copy publish.env.example and fill it in"
-[[ -f signing-key.asc ]] || fail "signing-key.asc not found: publish.env.example says how to export it"
-. ./publish.env
+if [[ -f publish.env ]]; then
+  . ./publish.env
+fi
 for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD SIGNING_KEY_PASSWORD; do
-  [[ -n ${!name:-} ]] || fail "$name is empty in publish.env"
+  [[ -n ${!name:-} ]] || fail "$name is empty (set it in publish.env or environment)"
 done
+if [[ ! -f signing-key.asc && -z ${SIGNING_KEY:-} ]]; then
+  fail "Provide signing-key.asc next to publish.sh or SIGNING_KEY in environment"
+fi
 
 # gpg signs from a keyring that exists for this build only; the short path keeps
-# gpg-agent's socket under the length limit on macOS.
+# gpg-agent's socket under the length limit on macOS and configures loopback
+# pinentry for headless CI runners.
 gnupg_home=$(mktemp -d /tmp/founderping-gnupg.XXXXXX)
+chmod 700 "$gnupg_home"
 drop_keyring() {
   gpgconf --homedir "$gnupg_home" --kill gpg-agent 2>/dev/null || true
   rm -rf "$gnupg_home"
 }
 trap drop_keyring EXIT
-gpg --homedir "$gnupg_home" --batch --quiet --pinentry-mode loopback --passphrase-fd 0 \
-  --import signing-key.asc <<<"$SIGNING_KEY_PASSWORD"
+printf 'pinentry-mode loopback\n' > "$gnupg_home/gpg.conf"
+printf 'allow-loopback-pinentry\n' > "$gnupg_home/gpg-agent.conf"
+if [[ -f signing-key.asc ]]; then
+  gpg --homedir "$gnupg_home" --batch --quiet --pinentry-mode loopback --passphrase-fd 0 \
+    --import signing-key.asc <<<"$SIGNING_KEY_PASSWORD"
+else
+  key_file="$gnupg_home/key.asc"
+  (
+    umask 077
+    printf '%s\n' "$SIGNING_KEY" > "$key_file"
+  )
+  gpg --homedir "$gnupg_home" --batch --quiet --pinentry-mode loopback --passphrase-fd 0 \
+    --import "$key_file" <<<"$SIGNING_KEY_PASSWORD"
+  rm -f "$key_file"
+fi
 
 # No daemon, so the passphrase doesn't stay behind in a background JVM; no
 # stdin, so Gradle can't swallow the answer to the prompt below.
@@ -81,14 +123,31 @@ echo "Uploaded as deployment $deployment"
 wait_for VALIDATED
 
 purls=$(grep -o 'pkg:maven/[^"]*' <<<"$status" | paste -sd ' ' -)
-answer=
-read -r -p "Publish $purls to Maven Central? This can never be undone. [y/N] " answer || true
-[[ $answer == [yY] ]] || {
-  echo "Not published. It waits at https://central.sonatype.com/publishing/deployments to be published or dropped."
-  exit 0
-}
+if (( auto_publish == 0 )); then
+  answer=
+  read -r -p "Publish $purls to Maven Central? This can never be undone. [y/N] " answer || true
+  [[ $answer == [yY] ]] || {
+    echo "Not published. It waits at https://central.sonatype.com/publishing/deployments to be published or dropped."
+    exit 0
+  }
+else
+  echo "Auto-publishing $purls to Maven Central (--yes)."
+fi
 
 central -X POST "$CENTRAL_API/deployment/$deployment"
 echo "Publishing, which can take half an hour. Ctrl-C is safe: it carries on at the Portal."
 wait_for PUBLISHED
 echo "Published: $purls"
+
+if (( auto_publish == 1 )); then
+  echo "Waiting for Maven Central CDN propagation ($maven_pom_url)..."
+  for ((attempt = 1; attempt <= 60; attempt++)); do
+    if curl -sfI "$maven_pom_url" >/dev/null 2>&1; then
+      echo "Maven Central artifact is live on repo1.maven.org."
+      exit 0
+    fi
+    echo "  attempt $attempt/60: not yet available on repo1.maven.org; sleeping 15s..."
+    sleep 15
+  done
+  fail "Timed out waiting for $maven_pom_url to become available on repo1.maven.org"
+fi

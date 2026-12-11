@@ -49,12 +49,15 @@ so without this every resource task fails with an exec format error.
 
 `./publish.sh` tests, builds and signs the library, then uploads it to Maven
 Central as `app.founderping:widget`, at the version of the release tag HEAD is
-on: `vX.Y.Z` publishes `X.Y.Z`. That tag is the iOS and CLI release as well (see
-[Releases](../README.md#releases)), so tag and push first; the script refuses a
-commit with no tag, a tree with uncommitted changes, and a tag not yet on
-GitHub. The Portal validates the upload first, and the script asks before making
-it public, because a published version can never be changed.
+on: `vX.Y.Z` publishes `X.Y.Z`. That tag is the iOS, CLI, and React Native
+release as well (see [Releases](../README.md#releases)), so tag and push first;
+the script refuses a commit with no tag, a tree with uncommitted changes, and a
+tag not yet on GitHub.
 
-It needs GnuPG, which does the signing, and reads two gitignored files next to
-it: `publish.env`, copied from `publish.env.example`, which explains each
-value, and `signing-key.asc`.
+- **Local interactive mode (`./publish.sh`)**: reads `publish.env` and
+  `signing-key.asc` (both gitignored) and asks before publishing in Central Portal.
+- **CI mode (`./publish.sh --yes`)**: triggered automatically by
+  `.github/workflows/release.yml` using GitHub Environment Secrets
+  (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`,
+  `SIGNING_KEY_PASSWORD`), skips the prompt, skips upload if the POM is already
+  on `repo1.maven.org`, and waits until Maven Central CDN serves the new POM.

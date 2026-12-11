@@ -45,20 +45,30 @@ project setup, widget install, topic design, and reading feedback back.
 
 ## Releases
 
-`make dist` (from this directory) builds the full, upload-ready set into `./dist`:
+All FounderPing SDKs share one unified SemVer tag (`vX.Y.Z`):
 
-- `founderping-<os>-<arch>[.exe]` — raw CLI binary per platform (direct download).
-- `founderping-<os>-<arch>.tar.gz` — CLI archive per platform.
-- `skill.tar.gz` — the installable skill bundle (see the prompt above).
+1. From the main repository, run `fp release_devkit X.Y.Z` (or bump
+   `react-native/package.json` to `X.Y.Z`, run `fp sync_assets`, commit, tag
+   `vX.Y.Z`, and push).
+2. Pushing `vX.Y.Z` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml):
+   - **`verify`** — checks `react-native/package.json` matches `X.Y.Z`, verifies
+     `react-native/ios/Core` has no drift, builds & tests React Native, and runs
+     Android unit tests and lint.
+   - **`github-release`** — runs `make dist` and attaches the CLI binaries,
+     tarballs, and `skill.tar.gz` to the GitHub Release; Swift Package Manager
+     also resolves iOS directly from this git tag.
+   - **`publish-android`** — runs `android/publish.sh --yes` inside the `release`
+     GitHub Environment to build, GPG-sign, upload, and wait until
+     `app.founderping:widget:X.Y.Z` is live on `repo1.maven.org`.
+   - **`publish-npm`** (`needs: [publish-android]`) — publishes
+     `@founderping/react-native@X.Y.Z` to npm with `--provenance` once the
+     matching Android artifact is live on Maven Central.
 
-Run `fp sync_assets` in the main repo first so `skill/doc/` is current, then
-`make dist` and upload everything in `./dist` to a GitHub
-release. CI does this automatically on a `v*` tag (`.github/workflows/release.yml`).
-
-The same tag is also the iOS release, with nothing to upload: Swift Package
-Manager reads package versions off this repository's tags. And it is the Android
-release: [`android/publish.sh`](android/publish.sh), run on the tagged commit,
-publishes that version to Maven Central. No file carries a version number.
+Required GitHub `release` Environment secrets for automation:
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`,
+`SIGNING_KEY_PASSWORD`, and either npm Trusted Publishing (OIDC) or `NPM_TOKEN`.
+Adding a required reviewer to the `release` Environment adds a one-click manual
+approval gate before Maven Central and npm publish.
 
 ## License
 
